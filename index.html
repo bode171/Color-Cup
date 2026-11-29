@@ -29,7 +29,8 @@ input,select{-webkit-user-select:text;user-select:text}
 /* Navigation */
 #nav{display:flex;gap:4px;padding:6px 6px 4px;background:linear-gradient(180deg,#24282d,#1c1f23);border-bottom:1px solid #000;box-shadow:0 2px 8px rgba(0,0,0,.5);z-index:5}
 #nav button{flex:1;min-width:0;border:0;background:transparent;border-radius:10px;padding:5px 0 4px;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--muted);font-size:10px;font-weight:600}
-#nav button span{font-size:19px;line-height:1.1}
+#nav button span{font-size:19px;line-height:1.1;height:23px;display:flex;align-items:center}
+#nav .ni{width:28px;height:22px;display:block}
 #nav button.on{background:linear-gradient(180deg,#3a4048,#2b3036);color:var(--acc);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 2px 0 #111}
 
 main{flex:1;overflow:auto;padding:10px 10px calc(16px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
@@ -63,6 +64,16 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 .li{display:flex;align-items:center;gap:8px;padding:8px 4px 8px 12px;border-radius:12px;background:#22262b;margin-top:6px;font-size:17px;font-weight:600}
 .li .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .li.g{background:#0d0e10;border:1px solid #3a3f46}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.hrow h2{margin:0}
+.pdfbtn{min-height:40px;font-size:14px;padding:0 12px;border-radius:11px}
+.lu{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #3a4048}
+.lu:first-of-type{border-top:0}
+.lu .chip{flex:none;width:92px;border-radius:10px;padding:6px 8px;font-weight:900;font-size:14px;box-shadow:0 3px 0 #111,inset 0 1px 0 rgba(255,255,255,.35)}
+.lu .chip small{display:block;font-size:11px;font-weight:700;opacity:.8}
+.lu .nms{display:flex;flex-wrap:wrap;gap:5px;padding-top:2px}
+.lu .nm{background:#1b1e22;border:1px solid #3f454d;border-radius:8px;padding:4px 8px;font-size:14px;font-weight:700}
+.lu .nm.none{color:var(--muted);border-style:dashed}
 .del{width:48px;height:48px;border-radius:12px;border:1px solid #b88a00;background:linear-gradient(180deg,#ffe066,#efb400);color:#1a1300;
   box-shadow:0 3px 0 #6b4f00,inset 0 1px 0 rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;padding:0}
 .del:active{transform:translateY(2px);box-shadow:0 1px 0 #6b4f00}
@@ -229,7 +240,7 @@ td:first-child,th:first-child{text-align:left}
 <script>
 'use strict';
 /* ---------- Grunddaten ---------- */
-const VERSION = '2.1';
+const VERSION = '2.3';
 const TEAMS = {
   blau:  {n:'Blau',  bg:'linear-gradient(180deg,#3b82f0,#1a4fb5)', fg:'#fff', solid:'#2463d4'},
   weiss: {n:'Weiß',  bg:'linear-gradient(180deg,#ffffff,#cfd6dc)', fg:'#111', solid:'#eef1f4'},
@@ -425,7 +436,8 @@ function resultHtml(r){
 }
 
 /* ---------- Ansichten ---------- */
-const VIEWS = [['kader','📋','Kader'],['da','✅','Da'],['teams','🎨','Teams'],['plan','📅','Plan'],['spiel','🏒','Spiel'],['stats','📊','Statistik'],['mehr','⚙️','Mehr']];
+const ICON_TEAMS = '<svg class="ni" viewBox="0 0 30 24"><g transform="translate(0,0)"><path d="M10.5,10 L14.5,22.5" stroke="#d9a35a" stroke-width="1.6" stroke-linecap="round"/><path d="M14.3,22.4 h3.2" stroke="#d9a35a" stroke-width="1.8" stroke-linecap="round"/><rect x="4.2" y="18" width="2.2" height="4.2" rx=".6" fill="#2f74e6" stroke="#0007" stroke-width=".5"/><rect x="7.8" y="18" width="2.2" height="4.2" rx=".6" fill="#2f74e6" stroke="#0007" stroke-width=".5"/><path d="M3.4,22.6 h3.6 M7.2,22.6 h3.6" stroke="#cfd6dc" stroke-width="1.1" stroke-linecap="round"/><rect x="3.8" y="15" width="6.6" height="3.6" rx="1" fill="#15181b"/><path d="M2.6,8.6 Q7.1,6.6 11.6,8.6 L12.4,13 L11,13.4 L10.6,15.6 L3.6,15.6 L3.2,13.4 L1.8,13 Z" fill="#2f74e6" stroke="#0008" stroke-width=".6"/><path d="M3.4,12.2 h7.4" stroke="#0005" stroke-width=".9"/><circle cx="7.1" cy="4.6" r="3.1" fill="#1b1e22"/><path d="M8.2,4.2 h2.4 v1.6 h-2.4 z" fill="#5cc8ff"/><circle cx="11.6" cy="11" r="1.2" fill="#15181b"/></g><g transform="translate(13,0) translate(14,0) scale(-1,1)"><path d="M10.5,10 L14.5,22.5" stroke="#d9a35a" stroke-width="1.6" stroke-linecap="round"/><path d="M14.3,22.4 h3.2" stroke="#d9a35a" stroke-width="1.8" stroke-linecap="round"/><rect x="4.2" y="18" width="2.2" height="4.2" rx=".6" fill="#f4f6f8" stroke="#0007" stroke-width=".5"/><rect x="7.8" y="18" width="2.2" height="4.2" rx=".6" fill="#f4f6f8" stroke="#0007" stroke-width=".5"/><path d="M3.4,22.6 h3.6 M7.2,22.6 h3.6" stroke="#cfd6dc" stroke-width="1.1" stroke-linecap="round"/><rect x="3.8" y="15" width="6.6" height="3.6" rx="1" fill="#15181b"/><path d="M2.6,8.6 Q7.1,6.6 11.6,8.6 L12.4,13 L11,13.4 L10.6,15.6 L3.6,15.6 L3.2,13.4 L1.8,13 Z" fill="#f4f6f8" stroke="#0008" stroke-width=".6"/><path d="M3.4,12.2 h7.4" stroke="#0005" stroke-width=".9"/><circle cx="7.1" cy="4.6" r="3.1" fill="#1b1e22"/><path d="M8.2,4.2 h2.4 v1.6 h-2.4 z" fill="#5cc8ff"/><circle cx="11.6" cy="11" r="1.2" fill="#15181b"/></g></svg>';const ICON_RINK = '<svg class="ni" viewBox="0 0 30 22"><rect x="1.5" y="2" width="27" height="18" rx="6.5" fill="#e9f1f6" stroke="#b9c6cf" stroke-width="1.2"/><path d="M15,2 v18" stroke="#e5484d" stroke-width="1.6"/><path d="M9.5,2 v18 M20.5,2 v18" stroke="#2f7de0" stroke-width="1.2"/><circle cx="15" cy="11" r="2.6" fill="none" stroke="#2f7de0" stroke-width=".9"/><path d="M4.3,8.8 v4.4 M25.7,8.8 v4.4" stroke="#e5484d" stroke-width="1.4" stroke-linecap="round"/><path d="M4.3,8.8 a2.4,2.2 0 0 1 0,4.4 M25.7,8.8 a2.4,2.2 0 0 0 0,4.4" fill="#5cc8ff66" stroke="none"/></svg>';
+const VIEWS = [['kader','📋','Kader'],['da','✅','Anwesend'],['teams',ICON_TEAMS,'Line-up'],['plan','📅','Plan'],['spiel',ICON_RINK,'Games'],['stats','📊','Stats'],['mehr','⚙️','Mehr']];
 function render(){
   $('#nav').innerHTML = VIEWS.map(([v,i,t]) => `<button data-act="go" data-v="${v}" class="${S.view===v?'on':''}"><span>${i}</span>${t}</button>`).join('');
   const m = $('#view'); m.className = S.view === 'spiel' ? 'full' : '';
@@ -470,8 +482,13 @@ function vTeams(){
   <div class="card"><div class="grid">${pl.map(p => { const c = S.teams[p.id];
     return `<button class="tile col ${c?'on':''}" style="${c ? teamStyle(c) : ''}" data-act="paint" data-id="${p.id}">${esc(p.name)}</button>`; }).join('')}</div>
     ${none ? `<p class="hint">⚠️ ${none} Kind${none>1?'er':''} noch ohne Farbe.</p>` : '<p class="hint">✓ Alle Kinder sind eingeteilt.</p>'}
-    <button class="btn sm" style="margin-top:8px" data-act="clearTeams">Einteilung leeren</button></div>`;
+    <button class="btn sm" style="margin-top:8px" data-act="clearTeams">Einteilung leeren</button></div>
+  <div class="card"><div class="hrow"><h2>Aufstellung</h2><button class="btn acc pdfbtn" data-act="pdfTeams">📄 PDF</button></div>
+    ${lineup().map(([c,names]) => `<div class="lu"><div class="chip" style="${teamStyle(c)}">${c==='schwarz'?'⚫ Goalies':TEAMS[c].n}<small>${names.length} Kind${names.length===1?'':'er'}</small></div>
+      <div class="nms">${names.map(n => `<span class="nm">${esc(n)}</span>`).join('') || '<span class="nm none">noch niemand</span>'}</div></div>`).join('')}</div>`;
 }
+// Aufstellung: [farbe, [namen]] für alle benutzten Farben + Goalies
+function lineup(){ const pl = presentPlayers(); return [...COLS(), 'schwarz'].map(c => [c, pl.filter(p => S.teams[p.id] === c).map(p => p.name)]); }
 function timeSet(key, label, min, max){
   const v = S.settings[key];
   return `<div class="muted" style="font-weight:700">${label}</div>
@@ -557,11 +574,12 @@ function computeStats(){
   });
   return {T, Gs};
 }
+function ranking(T){ return COLS().sort((a,b) => T[b].pk - T[a].pk || (T[b].tf-T[b].ta) - (T[a].tf-T[a].ta) || T[b].tf - T[a].tf); }
 function vStats(){
   const {T, Gs} = computeStats(), fixed = S.rounds.filter(r => r.fixed);
   const tab = COLS().sort((a,b) => T[b].pk - T[a].pk || (T[b].tf-T[b].ta) - (T[a].tf-T[a].ta) || T[b].tf - T[a].tf);
   const gl = Object.keys(Gs).map(id => ({g:goalie(id), ...Gs[id]})).filter(x => x.g).sort((a,b) => (a.ggt/(a.sp||1)) - (b.ggt/(b.sp||1)));
-  return `<div class="card"><h2>🏆 Color Cup – Tabelle</h2>${fixed.length ? '' : '<p class="hint">Noch keine gewertete Runde. Ergebnisse zählen erst nach STOPP → „Ergebnis ist fix“.</p>'}
+  return `<div class="card"><div class="hrow"><h2>🏆 Color Cup – Tabelle</h2><button class="btn acc pdfbtn" data-act="pdfStats">📄 PDF</button></div>${fixed.length ? '' : '<p class="hint">Noch keine gewertete Runde. Ergebnisse zählen erst nach STOPP → „Ergebnis ist fix“.</p>'}
     <table><tr><th>Team</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>Diff</th><th>Pkt</th></tr>
     ${tab.map(c => { const t = T[c]; return `<tr><td><span class="dot" style="background:${TEAMS[c].solid}"></span>${TEAMS[c].n}</td><td>${t.sp}</td><td>${t.s}</td><td>${t.u}</td><td>${t.n}</td><td>${t.tf}:${t.ta}</td><td>${t.tf-t.ta>0?'+':''}${t.tf-t.ta}</td><td style="color:var(--acc);font-size:17px">${t.pk}</td></tr>`; }).join('')}</table>
     <p class="hint">Sieg 2 Punkte, Unentschieden 1 Punkt.</p></div>
@@ -654,6 +672,8 @@ const ACT = {
     R().fixed = false; save(); render(); },
   setS: d => { S.settings[d.k] = d.s; save(); play(d.s); render(); },
   prev: d => play(d.s),
+  pdfTeams: () => sharePdf(buildTeamsPdf(), `color-cup-teams-${isoDate()}.pdf`, 'Color Cup – Teameinteilung'),
+  pdfStats: () => sharePdf(buildStatsPdf(), `color-cup-ergebnis-${isoDate()}.pdf`, 'Color Cup – Ergebnisse'),
   sndLoad: () => $('#sndFile').click(),
   sndDel: async () => { if (!await confirmBox('Eigenen Sound löschen?', '', 'Löschen')) return;
     try { localStorage.removeItem(SKEY); } catch(e) {} delete audioCache.eigen;
@@ -698,6 +718,148 @@ document.addEventListener('change', e => { const t = e.target, d = t.dataset;
 document.addEventListener('input', e => { const d = e.target.dataset; if (!d.in) return;
   S.settings[d.in] = +e.target.value; $('#tv_' + d.in).textContent = fmt(S.settings[d.in]); $('#tInfo').textContent = planInfo(); });
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') { /* Klick daneben schließt nicht – verhindert Fehltipps */ } });
+
+/* ---------- PDF (wird komplett in der App erzeugt, funktioniert offline) ---------- */
+const HW = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const BASE = {'ä':'a','ö':'o','ü':'u','Ä':'A','Ö':'O','Ü':'U','é':'e','è':'e','á':'a','à':'a','ó':'o','ò':'o','ú':'u','ç':'c','ñ':'n','í':'i','ì':'i','ë':'e','ï':'i','â':'a','ê':'e','ô':'o','š':'s','č':'c','ž':'z','ć':'c'};
+const WIN = {'€':128,'‚':130,'„':132,'…':133,'•':149,'–':150,'—':151,'‘':145,'’':146,'“':147,'”':148,'Š':138,'š':154,'Ž':142,'ž':158};
+function tw(t, size, bold){ let w = 0; for (const ch of String(t)){ const b = BASE[ch] || ch, c = b.charCodeAt(0);
+  w += ch === 'ß' ? 611 : (c >= 32 && c <= 126 ? HW[c-32] : 556) * (bold && !(c >= 48 && c <= 57) ? 1.06 : 1); } return w * size / 1000; }
+function pstr(t){ let o = ''; for (const ch of String(t)){ let c = WIN[ch] || ch.codePointAt(0); if (c > 255) c = 63;
+  if (c === 40 || c === 41 || c === 92) o += '\\' + ch; else if (c < 32 || c > 126) o += '\\' + c.toString(8).padStart(3,'0'); else o += String.fromCharCode(c); } return o; }
+const hex = h => { h = h.replace('#',''); if (h.length === 3) h = h.split('').map(x => x+x).join(''); return [0,2,4].map(i => (parseInt(h.substr(i,2),16)/255).toFixed(3)).join(' '); };
+class Pdf {
+  constructor(){ this.pages = []; this.W = 595; this.H = 842; this.addPage(); }
+  addPage(){ this.c = []; this.pages.push(this.c); this.y = 0; }
+  rect(x, y, w, h, fill, stroke, r = 0){
+    const Y = this.H - y - h; let path;
+    if (r){ const k = 0.5523*r; path = `${x+r} ${Y} m ${x+w-r} ${Y} l ${x+w-r+k} ${Y} ${x+w} ${Y+r-k} ${x+w} ${Y+r} c ${x+w} ${Y+h-r} l ${x+w} ${Y+h-r+k} ${x+w-r+k} ${Y+h} ${x+w-r} ${Y+h} c ${x+r} ${Y+h} l ${x+r-k} ${Y+h} ${x} ${Y+h-r+k} ${x} ${Y+h-r} c ${x} ${Y+r} l ${x} ${Y+r-k} ${x+r-k} ${Y} ${x+r} ${Y} c h`; }
+    else path = `${x} ${Y} ${w} ${h} re`;
+    this.c.push(`${fill ? hex(fill)+' rg ' : ''}${stroke ? hex(stroke)+' RG 0.8 w ' : ''}${path} ${fill && stroke ? 'B' : fill ? 'f' : 'S'}`);
+  }
+  circle(x, y, r, fill, stroke){ this.rect(x-r, y-r, 2*r, 2*r, fill, stroke, r); }
+  line(x1, y1, x2, y2, col, w = 0.6){ this.c.push(`${hex(col)} RG ${w} w ${x1} ${this.H-y1} m ${x2} ${this.H-y2} l S`); }
+  text(x, y, t, size = 11, o = {}){
+    const w = tw(t, size, o.bold); if (o.align === 'right') x -= w; else if (o.align === 'center') x -= w/2;
+    this.c.push(`BT /${o.bold ? 'F2' : 'F1'} ${size} Tf ${hex(o.color || '#1c1f23')} rg ${x.toFixed(2)} ${(this.H - y).toFixed(2)} Td (${pstr(t)}) Tj ET`);
+    return w;
+  }
+  wrap(t, size, maxW, bold){ const out = []; let line = '';
+    for (const word of String(t).split(' ')){ const tryL = line ? line + ' ' + word : word; if (tw(tryL, size, bold) > maxW && line){ out.push(line); line = word; } else line = tryL; }
+    if (line) out.push(line); return out; }
+  image(x, y, w, h){ if (this.img) this.c.push(`q ${w} 0 0 ${h} ${x} ${this.H-y-h} cm /Im1 Do Q`); }
+  bytes(){
+    const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+    const add = p => { const b = typeof p === 'string' ? enc.encode(p) : p; parts.push(b); len += b.length; };
+    const obj = (n, body) => { offs[n] = len; add(`${n} 0 obj\n`); (Array.isArray(body) ? body : [body]).forEach(add); add('\nendobj\n'); };
+    const np = this.pages.length, first = 6;
+    add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, `<< /Type /Pages /Count ${np} /Kids [${this.pages.map((_,i) => `${first+i*2} 0 R`).join(' ')}] >>`);
+    obj(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    obj(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    if (this.img) obj(5, [`<< /Type /XObject /Subtype /Image /Width ${this.img.w} /Height ${this.img.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${this.img.data.length} >>\nstream\n`, this.img.data, '\nendstream']);
+    else obj(5, '<< >>');
+    this.pages.forEach((c, i) => { const cs = c.join('\n');
+      obj(first+i*2, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${this.W} ${this.H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${this.img ? ' /XObject << /Im1 5 0 R >>' : ''} >> /Contents ${first+i*2+1} 0 R >>`);
+      obj(first+i*2+1, `<< /Length ${enc.encode(cs).length} >>\nstream\n${cs}\nendstream`); });
+    const n = first + np*2, xref = len;
+    add(`xref\n0 ${n}\n0000000000 65535 f \n` + Array.from({length:n-1}, (_,i) => String(offs[i+1]).padStart(10,'0') + ' 00000 n \n').join(''));
+    add(`trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+    const out = new Uint8Array(len); let o = 0; parts.forEach(b => { out.set(b, o); o += b.length; }); return out;
+  }
+}
+// Logo als JPEG vorladen (damit das Teilen sofort beim Tippen klappt)
+let LOGO = null;
+(function loadLogo(){ const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 256;
+  c.getContext('2d').drawImage(im, 0, 0, 256, 256); const b = atob(c.toDataURL('image/jpeg', 0.92).split(',')[1]);
+  const a = new Uint8Array(b.length); for (let i=0;i<b.length;i++) a[i] = b.charCodeAt(i); LOGO = {w:256, h:256, data:a}; } catch(e) {} }; im.src = 'icon-512.png'; })();
+const isoDate = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+function kw(d){ const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day);
+  return Math.ceil(((t - new Date(Date.UTC(t.getUTCFullYear(),0,1))) / 864e5 + 1) / 7); }
+const dateLine = () => { const d = new Date(); return d.toLocaleDateString('de-DE', {weekday:'long', day:'2-digit', month:'2-digit', year:'numeric'}) + ' · KW ' + kw(d); };
+const TXT = {blau:'#ffffff', weiss:'#111111', gelb:'#111111', grau:'#111111', rot:'#ffffff', schwarz:'#ffffff'};
+const SOLID = c => c === 'schwarz' ? '#111111' : c === 'weiss' ? '#e4e8ec' : TEAMS[c].solid;
+function pdfStart(sub){
+  const p = new Pdf(); p.img = LOGO; p.sub = sub;
+  p.header = () => { p.rect(0, 0, p.W, 92, '#1c1f23'); p.rect(0, 92, p.W, 4, '#5cc8ff');
+    if (p.img) p.image(36, 14, 64, 64);
+    p.text(p.img ? 112 : 40, 46, 'Color Cup', 26, {bold:true, color:'#ffffff'});
+    p.text(p.img ? 112 : 40, 68, sub + ' · ' + dateLine(), 11, {color:'#5cc8ff'}); p.y = 122; };
+  p.ensure = h => { if (p.y + h > p.H - 40){ p.addPage(); p.header(); } };
+  p.h2 = t => { p.ensure(40); p.text(40, p.y, t, 15, {bold:true}); p.line(40, p.y+6, p.W-40, p.y+6, '#5cc8ff', 1.2); p.y += 24; };
+  p.finish = () => { p.pages.forEach((c, i) => { p.c = c; p.text(40, p.H-24, 'Color Cup · ' + p.sub, 8.5, {color:'#8a939c'}); p.text(p.W-40, p.H-24, `Seite ${i+1}/${p.pages.length}`, 8.5, {color:'#8a939c', align:'right'}); }); return p.bytes(); };
+  p.header(); return p;
+}
+function pdfLineups(p, compact){
+  const lu = lineup(), colW = (p.W - 80 - 14) / 2, x0 = [40, 40 + colW + 14];
+  if (compact){ lu.forEach(([c, names]) => { const lines = p.wrap(names.join(', ') || '–', 10.5, p.W - 80 - 96); p.ensure(lines.length*14 + 10);
+      p.rect(40, p.y-11, 86, 17, SOLID(c), c==='weiss'?'#9da5ad':null, 4); p.text(83, p.y+1, c==='schwarz'?'Goalies':TEAMS[c].n, 10, {bold:true, color:TXT[c], align:'center'});
+      lines.forEach((l, i) => p.text(136, p.y + 1 + i*14, l, 10.5)); p.y += lines.length*14 + 10; }); return; }
+  for (let i = 0; i < lu.length; i += 2){
+    const pair = lu.slice(i, i+2), hgt = Math.max(...pair.map(([,n]) => 36 + Math.max(1, n.length)*17 + 8)); p.ensure(hgt + 12);
+    pair.forEach(([c, names], j) => { const x = x0[j];
+      p.rect(x, p.y, colW, hgt, '#f4f6f8', '#d5dbe0', 8); p.rect(x, p.y, colW, 30, SOLID(c), c==='weiss'?'#9da5ad':null, 8); p.rect(x, p.y+20, colW, 10, SOLID(c));
+      if (c === 'weiss') p.line(x, p.y+30, x+colW, p.y+30, '#9da5ad');
+      p.text(x+12, p.y+20, c==='schwarz' ? 'Goalies (Schwarz)' : 'Team ' + TEAMS[c].n, 13, {bold:true, color:TXT[c]});
+      p.text(x+colW-12, p.y+20, String(names.length), 13, {bold:true, color:TXT[c], align:'right'});
+      (names.length ? names : ['–']).forEach((n, k) => { p.circle(x+16, p.y+46+k*17, 2.6, SOLID(c), '#8a939c'); p.text(x+26, p.y+50+k*17, n, 11.5); }); });
+    p.y += hgt + 12; }
+}
+function buildTeamsPdf(){
+  const p = pdfStart('Teameinteilung');
+  p.h2('Teams'); pdfLineups(p, false);
+  if (S.rounds.length){ p.y += 14; p.h2('Spielplan');
+    S.rounds.forEach((r, i) => { p.ensure(46); p.rect(40, p.y-12, p.W-80, 40, i%2 ? '#ffffff' : '#f1f4f6', null, 6);
+      p.text(50, p.y+3, `Runde ${i+1}`, 11, {bold:true});
+      [['f1',0,'Feld 1'],['f2',2,'Feld 2']].forEach(([f,g0,lab], j) => { const [a,b] = r[f], x = 130 + j*210;
+        p.text(x, p.y-1, lab + ':', 8.5, {color:'#6b737c'});
+        p.text(x, p.y+11, `${TEAMS[a].n} – ${TEAMS[b].n}`, 11, {bold:true});
+        const gn = [goalie(r.g[g0]), goalie(r.g[g0+1])].map(x => x ? x.name : '–').join(' / ');
+        p.text(x, p.y+23, 'Goalies: ' + gn, 8.5, {color:'#6b737c'}); });
+      p.y += 46; }); }
+  return p.finish();
+}
+function buildStatsPdf(){
+  const p = pdfStart('Ergebnisse'), {T, Gs} = computeStats(), fixed = S.rounds.filter(r => r.fixed), rk = ranking(T);
+  if (fixed.length){ const a = rk[0], b = rk[1], tie = b && T[a].pk === T[b].pk && (T[a].tf-T[a].ta) === (T[b].tf-T[b].ta) && T[a].tf === T[b].tf;
+    p.rect(40, p.y-6, p.W-80, 50, '#ffd43b', '#d99a00', 10);
+    p.text(58, p.y+14, 'SIEGER COLOR CUP', 10, {bold:true, color:'#6b4600'});
+    p.text(58, p.y+34, tie ? 'Gleichstand an der Spitze' : `Team ${TEAMS[a].n}`, 19, {bold:true, color:'#1a1300'});
+    if (!tie) p.text(p.W-58, p.y+30, `${T[a].pk} Punkte`, 15, {bold:true, color:'#1a1300', align:'right'});
+    p.y += 60; }
+  p.h2('Tabelle');
+  const cols = [['Platz',40,'left'],['Team',82,'left'],['Sp',300,'right'],['S',340,'right'],['U',375,'right'],['N',410,'right'],['Tore',465,'right'],['Diff',510,'right'],['Pkt',555,'right']];
+  p.rect(40, p.y-12, p.W-80, 20, '#2a2e34', null, 4); cols.forEach(([t,x,al]) => p.text(al==='left'?x+6:x-4, p.y+2, t, 9, {bold:true, color:'#ffffff', align:al}));
+  p.y += 22;
+  rk.forEach((c, i) => { const t = T[c], d = t.tf - t.ta; p.ensure(22); if (i%2) p.rect(40, p.y-13, p.W-80, 21, '#f1f4f6');
+    p.text(46, p.y+2, (i+1) + '.', 11, {bold:true}); p.circle(92, p.y-2, 5.5, SOLID(c), '#6b737c'); p.text(104, p.y+2, TEAMS[c].n, 11, {bold:true});
+    [[t.sp,300],[t.s,340],[t.u,375],[t.n,410],[`${t.tf}:${t.ta}`,465],[(d>0?'+':'')+d,510]].forEach(([v,x]) => p.text(x-4, p.y+2, String(v), 11, {align:'right'}));
+    p.text(551, p.y+2, String(t.pk), 12, {bold:true, align:'right'}); p.y += 20; });
+  p.text(40, p.y+6, 'Sieg 2 Punkte · Unentschieden 1 Punkt · ' + (fixed.length ? `${fixed.length} gewertete Runde${fixed.length>1?'n':''}` : 'noch keine gewertete Runde'), 8.5, {color:'#6b737c'}); p.y += 30;
+  const gl = Object.keys(Gs).map(id => ({g:goalie(id), ...Gs[id]})).filter(x => x.g).sort((a,b) => (a.ggt/(a.sp||1)) - (b.ggt/(b.sp||1)));
+  if (gl.length){ p.h2('Goalies – Gegentore');
+    p.rect(40, p.y-12, p.W-80, 20, '#111111', null, 4); [['Goalie',46,'left'],['Spiele',380,'right'],['GGT',460,'right'],['Ø pro Spiel',551,'right']].forEach(([t,x,al]) => p.text(x, p.y+2, t, 9, {bold:true, color:'#ffffff', align:al}));
+    p.y += 22; gl.forEach((x, i) => { p.ensure(22); if (i%2) p.rect(40, p.y-13, p.W-80, 21, '#f1f4f6');
+      p.text(46, p.y+2, x.g.name, 11, {bold:true}); p.text(380, p.y+2, String(x.sp), 11, {align:'right'}); p.text(460, p.y+2, String(x.ggt), 12, {bold:true, align:'right'});
+      p.text(551, p.y+2, x.sp ? (x.ggt/x.sp).toFixed(1).replace('.',',') : '–', 11, {align:'right'}); p.y += 20; }); p.y += 10; }
+  if (fixed.length){ p.h2('Ergebnisse');
+    S.rounds.forEach((r, i) => { if (!r.fixed) return; p.ensure(44); p.rect(40, p.y-12, p.W-80, 38, i%2 ? '#ffffff' : '#f1f4f6', null, 6);
+      p.text(50, p.y+8, `Runde ${i+1}`, 11, {bold:true});
+      [['f1',0],['f2',2]].forEach(([f,g0], j) => { const [a,b] = r[f], x = 130 + j*210;
+        p.text(x, p.y+4, `${TEAMS[a].n}  ${score(r,a)} : ${score(r,b)}  ${TEAMS[b].n}`, 12, {bold:true});
+        const gg = [g0, g0+1].map(q => { const g = goalie(r.g[q]); return g ? `${g.name} ${ggt(r,q)}` : null; }).filter(Boolean).join(' · ');
+        if (gg) p.text(x, p.y+18, 'GGT: ' + gg, 8.5, {color:'#6b737c'}); });
+      p.y += 42; }); p.y += 4; }
+  p.h2('Teams'); pdfLineups(p, true);
+  return p.finish();
+}
+async function sharePdf(bytes, name, title){
+  const file = new File([bytes], name, {type:'application/pdf'});
+  if (navigator.canShare && navigator.canShare({files:[file]})){ try { await navigator.share({files:[file], title}); return; } catch(e) { if (e.name === 'AbortError') return; } }
+  const url = URL.createObjectURL(file), w = window.open(url, '_blank');
+  if (!w){ const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+}
 
 /* ---------- Zoom verhindern ---------- */
 let lastTouch = 0;
