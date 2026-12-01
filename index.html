@@ -76,6 +76,8 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 .lu .nm.none{color:var(--muted);border-style:dashed}
 .del{width:48px;height:48px;border-radius:12px;border:1px solid #b88a00;background:linear-gradient(180deg,#ffe066,#efb400);color:#1a1300;
   box-shadow:0 3px 0 #6b4f00,inset 0 1px 0 rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;padding:0}
+.del.red{background:linear-gradient(180deg,#f0636a,#c4363c);color:#fff;border-color:#a52a30;box-shadow:0 3px 0 #5e1216,inset 0 1px 0 rgba(255,255,255,.35)}
+.tabs .del{flex:none;width:42px;height:42px;margin-left:auto}
 .del:active{transform:translateY(2px);box-shadow:0 1px 0 #6b4f00}
 .del svg{width:24px;height:24px}
 .x{width:40px;height:40px;border-radius:10px;border:1px solid #4d545d;background:linear-gradient(180deg,#3a4048,#2a2e34);color:var(--muted);font-size:16px;box-shadow:0 2px 0 #111}
@@ -99,6 +101,10 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 
 /* Zeit-Einstellung */
 .timeset{display:flex;align-items:center;gap:8px;margin:6px 0 4px}
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 2px}
+.steps3 .btn{min-height:44px;font-size:15px}
+.steps3 .minus{color:#ffb3b6}
+.steps3 .plus{color:#9fe8b9}
 .timeset .val{flex:1;text-align:center;font-size:30px;font-weight:900;font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;height:34px;-webkit-appearance:none;appearance:none;background:transparent}
 input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:6px;background:#15181b;box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
@@ -168,12 +174,15 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .gchip .stripe{position:absolute;left:5px;top:8px;bottom:8px;width:6px;border-radius:3px}
 .gsw{position:absolute;z-index:2;right:2px;width:44px;height:44px;border-radius:12px;border:1px solid #4d545d;background:linear-gradient(180deg,#3a4048,#22262b);font-size:18px;box-shadow:0 3px 0 #000}
 .tbtns{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 0;z-index:1}
-.tbtn{border-radius:18px;border:2px solid #0008;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;min-height:0;
+.tbtn{touch-action:none;transition:transform .15s;border-radius:18px;border:2px solid #0008;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;min-height:0;
   box-shadow:0 6px 0 #0b0d0f,0 10px 18px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.45),inset 0 -6px 12px rgba(0,0,0,.18)}
 .tbtn:active{transform:translateY(5px);box-shadow:0 1px 0 #0b0d0f,inset 0 2px 0 rgba(255,255,255,.3)}
 .tbtn small{font-size:13px;font-weight:900;letter-spacing:.12em;opacity:.8}
 .tbtn b{font-size:19px;font-weight:900;text-transform:uppercase;margin-top:2px}
 .tbtn .sc{font-size:46px;font-weight:900;font-variant-numeric:tabular-nums;margin-top:2px}
+.tbtn{position:relative}
+.tbtn .th{display:flex;flex-direction:column;gap:2px;margin-top:8px;font-size:10.5px;font-weight:700;opacity:.72;line-height:1.15;letter-spacing:0}
+.tbtn .ths{display:none}
 .tbtn.pop{animation:pop .35s}
 @keyframes pop{40%{transform:scale(1.06);filter:brightness(1.25)}}
 .locked .tbtn,.locked .gchip,.locked .gsw{pointer-events:none;filter:grayscale(.4) brightness(.75)}
@@ -225,6 +234,9 @@ td:first-child,th:first-child{text-align:left}
   .tbtn small{display:none}
   .tbtn b{font-size:17px;margin:0}
   .tbtn .sc{font-size:36px;margin:0}
+  .tbtn .th{display:none}
+  .tbtn .ths{display:block;position:absolute;left:0;right:0;bottom:6px;text-align:center;white-space:nowrap;font-size:10px;font-weight:700;opacity:.72}
+  .tbtn b,.tbtn .sc{margin-bottom:10px}
   .ctrl{padding-top:8px}
   .ctrl .btn{min-height:52px;font-size:15px}
 }
@@ -240,25 +252,31 @@ td:first-child,th:first-child{text-align:left}
 <script>
 'use strict';
 /* ---------- Grunddaten ---------- */
-const VERSION = '2.3';
+const VERSION = '2.8';
 const TEAMS = {
   blau:  {n:'Blau',  bg:'linear-gradient(180deg,#3b82f0,#1a4fb5)', fg:'#fff', solid:'#2463d4'},
   weiss: {n:'Weiß',  bg:'linear-gradient(180deg,#ffffff,#cfd6dc)', fg:'#111', solid:'#eef1f4'},
   gelb:  {n:'Gelb',  bg:'linear-gradient(180deg,#ffe066,#efb400)', fg:'#111', solid:'#ffd43b'},
   grau:  {n:'Grau',  bg:'linear-gradient(180deg,#bcc3ca,#858d95)', fg:'#111', solid:'#9da5ad'},
-  rot:   {n:'Rot',   bg:'linear-gradient(180deg,#f0545a,#b8262c)', fg:'#fff', solid:'#e03a40'}
+  rot:   {n:'Rot',   bg:'linear-gradient(180deg,#f0545a,#b8262c)', fg:'#fff', solid:'#e03a40'},
+  gruen: {n:'Grün',  bg:'linear-gradient(180deg,#3fc46f,#1c8243)', fg:'#fff', solid:'#26a356'}
 };
-const ORDER = ['blau','weiss','gelb','grau','rot'];
+const ORDER = ['blau','weiss','gelb','grau','rot','gruen'];
 const TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>';
 const GK = {n:'Goalie', bg:'linear-gradient(180deg,#34383d,#050607)', fg:'#fff', solid:'#000'};
 // Rot ist die Zusatzfarbe: wird nur angezeigt, wenn sie benutzt wird
-const rotUsed = () => Object.values(S.teams).includes('rot') || S.rounds.some(r => [...r.f1, ...r.f2].includes('rot'));
-const COLS = () => ORDER.filter(c => c !== 'rot' || rotUsed());
+// Rot und Grün sind Zusatzfarben: werden nur angezeigt, wenn sie benutzt werden
+const EXTRA = ['rot','gruen'];
+const used = c => Object.values(S.teams).includes(c) || S.rounds.some(r => [...r.f1, ...r.f2].includes(c));
+const COLS = () => ORDER.filter(c => !EXTRA.includes(c) || used(c));
 const ACCENTS = {
   blau:   {n:'Hellblau', acc:'#5cc8ff', acc2:'#2a9fe0', t:'#06202e'},
   orange: {n:'Orange-Gelb', acc:'#ffb02e', acc2:'#ef7d12', t:'#2a1600'}
 };
-const SOUNDS = {pfiff:'Schiri-Pfiff', airhorn:'Airhorn'};
+const SOUNDS = {pfiff:'Schiri-Pfiff', airhorn:'Airhorn', megahorn:'Mega Horn', emergency:'Emergency Alarm'};
+const PRE_SOUNDS = {beep:'Piep Piep Piep', alarm3:'Alarm No. 3'};
+const PRE_LEAD = {beep:3, alarm3:4}; // so viele Sekunden vor dem Wechsel starten
+const SFILES = {airhorn:'airhorn.mp3', megahorn:'megahorn.mp3', emergency:'emergency.mp3', alarm3:'alarm3.mp3'};
 const KEY = 'eh_turnier_v1';
 
 const $ = s => document.querySelector(s);
@@ -270,7 +288,7 @@ const fmt2 = sec => { sec = Math.max(0, Math.ceil(sec)); return String(Math.floo
 function defaults(){
   const k = {id:uid(), name:'Mein Team', players:[], goalies:[]};
   return {kaders:[k], kaderId:k.id, present:[], presentG:[], teams:{}, rounds:[], cur:0,
-    settings:{total:360, shift:60, sW:'pfiff', sE:'airhorn', accent:'blau'},
+    settings:{total:360, shift:60, sW:'pfiff', sE:'airhorn', accent:'blau', pre:false, preS:'beep'},
     timer:{run:false, t0:0, base:0, si:0}, view:'kader', hideBanner:false};
 }
 let S;
@@ -343,10 +361,49 @@ function synth(id){
       f[i] = env * (0.72 + 0.28*tr) * (Math.sin(ph) + 0.12*Math.sin(2*ph) + 0.05*(Math.random()*2-1)); }
     return f;
   }
+  if (id === 'glocke'){ // Kuhglocke wie bei Fans in der Halle: 4 schnelle Schläge
+    const d = 1.6, n = d*SR|0, f = new Float32Array(n), hits = [0, 0.17, 0.34, 0.62];
+    const bp = biquad(2600, 2.2, 'bp'); let p1 = 0, p2 = 0;
+    for (let i=0;i<n;i++){ const t = i/SR; p1 += 562/SR; p2 += 845/SR;
+      let env = 0; for (const h of hits) if (t >= h) env = Math.max(env, Math.exp(-(t-h)*(t-h < 0.03 ? 9 : 7.5)) * (h === 0.62 ? 1 : 0.85));
+      const x = ((p1 % 1) < 0.5 ? 1 : -1) * 0.6 + ((p2 % 1) < 0.5 ? 1 : -1) * 0.6;
+      f[i] = bp(x) * env * 3 + x * env * 0.15; }
+    return f;
+  }
+  if (id === 'sirene'){ // Stadion-Sirene: hochdrehen, halten, auslaufen
+    const d = 2.4, n = d*SR|0, f = new Float32Array(n), lp = biquad(2200, 0.8, 'lp'); let ph = 0;
+    for (let i=0;i<n;i++){ const t = i/SR;
+      const fr = t < 0.9 ? 260 + 640*Math.sin(t/0.9*Math.PI/2) : t < 1.7 ? 900 + 8*Math.sin(TAU*5*t) : 900 - 520*((t-1.7)/0.7)**1.4;
+      ph += fr/SR; const saw = 2*(ph % 1) - 1, sq = (ph*2 % 1) < 0.5 ? 0.4 : -0.4;
+      const env = Math.min(1, t/0.15) * (t > d-0.25 ? (d-t)/0.25 : 1);
+      f[i] = lp(saw*0.7 + sq) * env; }
+    return f;
+  }
+  if (id === 'gong'){ // Hallendurchsage-Gong: Ding-Dong
+    const d = 2.2, n = d*SR|0, f = new Float32Array(n), notes = [[0, 659.25], [0.55, 523.25]];
+    for (let i=0;i<n;i++){ const t = i/SR; let x = 0;
+      for (const [s0, q] of notes) if (t >= s0){ const u = t - s0, env = Math.min(1, u/0.006) * Math.exp(-u*2.6);
+        x += env * (Math.sin(TAU*q*u) + 0.35*Math.sin(TAU*q*2.01*u)*Math.exp(-u*3) + 0.12*Math.sin(TAU*q*3.03*u)*Math.exp(-u*5)); }
+      f[i] = x; }
+    return f;
+  }
+  if (id === 'beep'){ // Vorwarnung: Piep Piep Piep (schnell hintereinander)
+    const b = 0.4, gap = 0.4, d = 3*b + 2*gap, n = d*SR|0, f = new Float32Array(n);
+    for (let i=0;i<n;i++){ const t = i/SR, k = Math.floor(t/(b+gap)), u = t - k*(b+gap);
+      f[i] = u < b ? Math.sin(TAU*1046.5*t) * Math.min(1, u/0.006, (b-u)/0.02) : 0; }
+    return f;
+  }
   return new Float32Array(1);
 }
+// einfacher Filter (Tiefpass / Bandpass)
+function biquad(fc, q, type){
+  const w = 2*Math.PI*fc/SR, al = Math.sin(w)/(2*q), c = Math.cos(w);
+  let b0, b1, b2; if (type === 'lp'){ b0 = (1-c)/2; b1 = 1-c; b2 = (1-c)/2; } else { b0 = al; b1 = 0; b2 = -al; }
+  const a0 = 1+al, a1 = -2*c, a2 = 1-al; let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  return x => { const y = (b0*x + b1*x1 + b2*x2 - a1*y1 - a2*y2)/a0; x2 = x1; x1 = x; y2 = y1; y1 = y; return y; };
+}
 function audio(id){
-  if (!audioCache[id]) audioCache[id] = new Audio(id === 'airhorn' ? 'airhorn.mp3' : id === 'eigen' ? customSound() : toWav(synth(id)));
+  if (!audioCache[id]) audioCache[id] = new Audio(SFILES[id] ? SFILES[id] : id === 'eigen' ? customSound() : toWav(synth(id)));
   return audioCache[id];
 }
 // eigener Sound vom Handy (wird im Speicher der App abgelegt)
@@ -357,7 +414,7 @@ function play(id){ try { const a = audio(id); a.pause(); a.currentTime = 0; a.pl
 let unlocked = false;
 function unlockAudio(skip){ // iPhone: Töne müssen einmal durch Antippen freigeschaltet werden
   if (unlocked) return; unlocked = true;
-  Object.keys(soundList()).filter(id => id !== skip).forEach(id => { const a = audio(id); a.muted = true;
+  [...Object.keys(soundList()), ...Object.keys(PRE_SOUNDS)].filter(id => id !== skip).forEach(id => { const a = audio(id); a.muted = true;
     a.play().then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; }); });
 }
 
@@ -388,6 +445,7 @@ function startClock(){
   S.timer.t0 = Date.now(); S.timer.run = true; save(); wake(); vib(20); play(S.settings.sW); renderCtrl();
 }
 function pauseClock(){ if (!S.timer.run) return; S.timer.base = elapsed(); S.timer.run = false; storeRoundTimer(); save(); sleep(); renderCtrl(); }
+let lastBeep = -1;
 function tick(){
   if (S.timer.run){
     const e = elapsed();
@@ -398,6 +456,10 @@ function tick(){
       finishDialog(true); return;
     }
     const idx = Math.floor(e / shiftMs());
+    const lead = PRE_LEAD[S.settings.preS] || 3;
+    if (S.settings.pre && S.settings.shift > lead){ const next = (idx + 1) * shiftMs();
+      if (next < totalMs()){ const sec = Math.ceil((next - e) / 1000), key = idx*10 + sec;
+        if (sec === lead && key !== lastBeep){ lastBeep = key; play(S.settings.preS); vib([40,50,40,50,40]); } } }
     if (idx > S.timer.si){
       if (idx - S.timer.si === 1){ play(S.settings.sW); vib(200); const s = $('#clk'); if (s){ s.classList.remove('flash'); void s.offsetWidth; s.classList.add('flash'); } toast('🔁 WECHSEL!'); }
       S.timer.si = idx; storeRoundTimer(); save();
@@ -428,7 +490,9 @@ async function finishDialog(timeUp){
   render();
 }
 const score = (r,c) => r.ev.filter(e => e.k === 't' && e.c === c).length;
-const ggt = (r,p) => r.ev.filter(e => e.k === 'g' && e.p === p).length;
+const ggt = (r,p) => r.ev.filter(e => (e.k === 'g' && e.p === p) || (e.k === 't' && e.gp === p)).length;
+// Position des Tors, in das ein Team schießt (= Tor des Gegners)
+function oppPos(r, c){ for (const [f,b] of [['f1',0],['f2',2]]){ const i = r[f].indexOf(c); if (i >= 0) return b + (1 - i); } return null; }
 function resultHtml(r){
   const line = f => { const [a,b] = r[f]; return `<div><span class="dot" style="background:${TEAMS[a].solid}"></span>${TEAMS[a].n} ${score(r,a)} : ${score(r,b)} ${TEAMS[b].n}<span class="dot" style="background:${TEAMS[b].solid};margin:0 0 0 6px"></span></div>`; };
   const gl = [0,1,2,3].map(p => { const g = goalie(r.g[p]); return g ? `<div class="muted">🥅 ${esc(g.name)}: ${ggt(r,p)} GGT</div>` : ''; }).join('');
@@ -495,7 +559,10 @@ function timeSet(key, label, min, max){
     <div class="timeset"><button class="btn" data-act="tStep" data-k="${key}" data-d="-5" data-min="${min}" data-max="${max}">−5s</button>
     <div class="val" id="tv_${key}">${fmt(v)}</div>
     <button class="btn" data-act="tStep" data-k="${key}" data-d="5" data-min="${min}" data-max="${max}">+5s</button></div>
+    <div class="steps3">${[-10,-30,-60].map(d => sb(d)).join('')}${[10,30,60].map(d => sb(d)).join('')}</div>
     <input type="range" min="${min}" max="${max}" step="5" value="${v}" data-in="${key}">`;
+  function sb(d){ const l = Math.abs(d) === 60 ? '1 min' : Math.abs(d) + 's';
+    return `<button class="btn sm ${d < 0 ? 'minus' : 'plus'}" data-act="tStep" data-k="${key}" data-d="${d}" data-min="${min}" data-max="${max}">${d < 0 ? '−' : '+'}${l}</button>`; }
 }
 function vPlan(){
   const tsel = (ri,f,i,c) => `<select data-ch="rT" data-r="${ri}" data-f="${f}" data-i="${i}" style="${teamStyle(c)};border-color:#0006">${ORDER.map(o => `<option value="${o}" ${o===c?'selected':''}>${TEAMS[o].n}</option>`).join('')}</select>`;
@@ -509,7 +576,7 @@ function vPlan(){
     <p class="hint" id="tInfo">${planInfo()}</p></div>
   <div class="card"><h2>Begegnungen</h2>
     <div class="muted" style="margin-bottom:8px">${sizes}</div>
-    <div class="row"><button class="btn acc grow1" data-act="genPlan">⚡ Jeder gegen Jeden</button></div>
+    <div class="row"><button class="btn acc grow1" data-act="genPlan">⚡ Jeder gegen Jeden</button>${S.rounds.length ? `<button class="del red" style="width:52px;height:52px" data-act="clearAll" aria-label="Alle Spiele löschen">${TRASH}</button>` : ''}</div>
     <div class="row" style="margin-top:8px"><button class="btn sm grow1" data-act="addCycle">＋ 3 Runden</button><button class="btn sm grow1" data-act="addOne">＋ Extra-Spiel</button></div>
     ${S.rounds.map((r,ri) => `<div class="rd ${r.fixed?'fix':''}"><div class="hd"><span class="grow1">Runde ${ri+1} ${r.fixed ? '<span class="tag" style="background:var(--green);color:#042">✓ gewertet</span>' : r.ev.length ? '<span class="tag" style="background:#555">läuft</span>' : ''}</span>
       <button class="del" data-act="rDel" data-r="${ri}" aria-label="Runde löschen">${TRASH}</button></div>
@@ -518,7 +585,7 @@ function vPlan(){
       <div class="fld"><span class="lb">Feld 2</span>${tsel(ri,'f2',0,r.f2[0])}<span class="vs">vs</span>${tsel(ri,'f2',1,r.f2[1])}</div>
       <div class="gsel"><span class="lb muted" style="font-size:11px">⚫ Goalies</span>${gsel(ri,2,r.g[2],r.f2[0])}${gsel(ri,3,r.g[3],r.f2[1])}</div>
     </div>`).join('') || '<p class="hint">Noch keine Runden. „Jeder gegen Jeden“ erstellt 3 Runden auf 2 Feldern (Goalies rotieren automatisch).</p>'}
-    <p class="hint">💡 Geht die Anzahl nicht auf: Kinder unter <b>Teams</b> der Zusatzfarbe <b>Rot</b> zuteilen und mit „＋ Extra-Spiel“ eine Runde anlegen, in der du die Teams frei wählst.</p>
+    <p class="hint">💡 Geht die Anzahl nicht auf: Kinder unter <b>Line-up</b> den Zusatzfarben <b>Rot</b> oder <b>Grün</b> zuteilen und mit „＋ Extra-Spiel“ eine Runde anlegen, in der du die Teams frei wählst.</p>
     ${S.rounds.length ? `<button class="btn acc wide" style="margin-top:12px" data-act="go" data-v="spiel">🏒 Zum Scoreboard</button>` : ''}</div>`;
 }
 function planInfo(){
@@ -528,7 +595,7 @@ function planInfo(){
 function gRow(r, p, pos, team){
   const g = goalie(r.g[p]);
   return `<div class="grow">${pos==='top' ? '<div class="net top"></div><div class="crease top"></div>' : '<div class="net bot"></div><div class="crease bot"></div>'}
-    <button class="gchip" data-act="ggt" data-p="${p}"><span class="stripe" style="background:${TEAMS[team].solid}"></span>
+    <button class="gchip" data-act="gPick" data-p="${p}"><span class="stripe" style="background:${TEAMS[team].solid}"></span>
       <span class="t">GGT<b>${ggt(r,p)}</b></span><span class="n">${g ? esc(g.name) : 'Goalie wählen'}</span></button>
     <button class="gsw" data-act="gPick" data-p="${p}">⇄</button></div>`;
 }
@@ -536,7 +603,7 @@ function half(r, fi){
   const f = r['f'+fi], pA = fi === 1 ? 0 : 2;
   return `<div class="half h${fi}"><div class="bl"></div><div class="fl">FELD ${fi}</div>
     ${gRow(r, pA, 'top', f[0])}
-    <div class="tbtns">${f.map(c => `<button class="tbtn" style="${teamStyle(c)}" data-act="goal" data-c="${c}"><small>TOR</small><b>${TEAMS[c].n}</b><span class="sc">${score(r,c)}</span></button>`).join('')}</div>
+    <div class="tbtns">${f.map(c => `<button class="tbtn" style="${teamStyle(c)}" data-act="goal" data-c="${c}"><small>TOR</small><b>${TEAMS[c].n}</b><span class="sc">${score(r,c)}</span><span class="th"><span>👆 Tippen = Tor +1</span><span>👈 Wischen = Tor −1</span></span><span class="ths">👆 Tippen +1 · 👈 Wischen −1</span></button>`).join('')}</div>
     ${gRow(r, pA+1, 'bot', f[1])}</div>`;
 }
 function vSpiel(){
@@ -544,7 +611,7 @@ function vSpiel(){
   if (S.cur >= S.rounds.length) S.cur = 0;
   const r = R();
   return `<div class="sb">
-    <div class="tabs">${S.rounds.map((x,i) => `<button class="tab ${i===S.cur?'on':''}" data-act="tab" data-i="${i}">Runde ${i+1}${x.fixed?'<span class="ok">✓</span>':''}</button>`).join('')}</div>
+    <div class="tabs">${S.rounds.map((x,i) => `<button class="tab ${i===S.cur?'on':''}" data-act="tab" data-i="${i}">Runde ${i+1}${x.fixed?'<span class="ok">✓</span>':''}</button>`).join('')}<button class="del red" data-act="clearAll" aria-label="Alle Spiele löschen">${TRASH}</button></div>
     <div class="clock"><div class="l">Runde <b>${S.cur+1}</b>/${S.rounds.length}<br>${r.fixed ? '<span style="color:var(--green)">✓ gewertet</span>' : S.timer.run ? '▶ läuft' : elapsed() > 0 ? '⏸ Pause' : 'bereit'}</div>
       <div id="clk">00:00</div>
       <div class="r">Wechsel in<b id="shf">–</b><div class="bar"><i id="shbar"></i></div></div></div>
@@ -570,7 +637,7 @@ function computeStats(){
       [[a,sa,sb],[b,sb,sa]].forEach(([c,x,y]) => { const t = T[c]; t.sp++; t.tf += x; t.ta += y;
         if (x > y){ t.s++; t.pk += 2; } else if (x === y){ t.u++; t.pk += 1; } else t.n++; }); });
     r.g.forEach(id => { if (id) gs(id).sp++; });
-    r.ev.forEach(e => { if (e.k === 'g' && e.gid) gs(e.gid).ggt++; });
+    r.ev.forEach(e => { if ((e.k === 'g' || e.k === 't') && e.gid) gs(e.gid).ggt++; });
   });
   return {T, Gs};
 }
@@ -598,6 +665,10 @@ function vMehr(){
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   return `<div class="card"><h2>🔊 Sound beim Wechsel</h2>${sOpt('sW')}</div>
   <div class="card"><h2>🔊 Sound bei Spielende</h2>${sOpt('sE')}<p class="hint">Tipp: Lautstärke am Handy hochdrehen (bei Android die Medien-Lautstärke).</p></div>
+  <div class="card"><h2>⏱ Vorwarnung</h2>
+    <div class="opt"><button class="tile ${S.settings.pre?'on':''}" data-act="togPre">${S.settings.pre ? 'AN' : 'AUS'} · Vorwarnung vor jedem Wechsel</button></div>
+    ${Object.keys(PRE_SOUNDS).map(id => `<div class="opt"><button class="tile ${S.settings.preS===id?'on':''}" data-act="setPreS" data-s="${id}">${PRE_SOUNDS[id]}</button><button class="btn sm" data-act="prev" data-s="${id}" style="min-width:56px">▶</button></div>`).join('')}
+    <p class="hint">Startet kurz vor der Wechselhupe (Piep 3 Sek., Alarm 4 Sek. vorher) und ist fertig, bevor die Hupe kommt. So haben die Kinder Zeit, sich bereit zu machen.</p></div>
   <div class="card"><h2>🎵 Eigener Sound</h2>
     <p class="hint" style="margin:0 0 8px">Eine MP3/WAV vom Handy laden (max. 1,5 MB). Sie erscheint dann oben als „Eigener Sound“.</p>
     <div class="row"><button class="btn sm grow1" data-act="sndLoad">📂 Sound laden</button>${customSound() ? '<button class="btn sm red" data-act="sndDel">🗑</button>' : ''}</div>
@@ -649,7 +720,7 @@ const ACT = {
   genPlanGo: () => { S.rounds = []; S.cur = 0; addRounds(3); loadRoundTimer(); save(); render(); },
   addCycle: () => { addRounds(3); render(); },
   addOne: () => { addRounds(1); const r = S.rounds[S.rounds.length-1];
-    if (rotUsed() && ![...r.f1, ...r.f2].includes('rot')) r.f1[1] = 'rot';
+    const ex = EXTRA.filter(c => used(c) && ![...r.f1, ...r.f2].includes(c)); if (ex[0]) r.f1[1] = ex[0]; if (ex[1]) r.f2[1] = ex[1];
     save(); render(); toast('Extra-Spiel angelegt – Teams unten anpassen'); setTimeout(() => { const m = $('#view'); m.scrollTop = m.scrollHeight; }, 50); },
   rDel: async d => { const i = +d.r; if (!await confirmBox(`Runde ${i+1} löschen?`, '', 'Löschen')) return;
     if (i === S.cur && S.timer.run) pauseClock();
@@ -659,8 +730,10 @@ const ACT = {
   start: startClock,
   pause: pauseClock,
   stop: () => { pauseClock(); finishDialog(false); },
-  goal: (d, el) => { const r = R(); r.ev.push({k:'t', c:d.c, at:Math.round(elapsed()/1000)}); save(); vib(40);
-    el.querySelector('.sc').textContent = score(r, d.c); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); },
+  goal: (d, el) => { if (Date.now() < noClickUntil) return;
+    const r = R(), gp = oppPos(r, d.c); r.ev.push({k:'t', c:d.c, gp, gid: gp !== null ? r.g[gp] : null, at:Math.round(elapsed()/1000)}); save(); vib(40);
+    el.querySelector('.sc').textContent = score(r, d.c); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+    if (gp !== null){ const ch = document.querySelector(`.gchip[data-p="${gp}"]`); if (ch){ ch.querySelector('.t b').textContent = ggt(r,gp); ch.classList.remove('pop'); void ch.offsetWidth; ch.classList.add('pop'); } } },
   ggt: async (d, el) => { const r = R(), p = +d.p;
     if (!r.g[p]) { await pickGoalie(p); if (!r.g[p]) return; el = document.querySelector(`.gchip[data-p="${p}"]`); }
     r.ev.push({k:'g', p, gid:r.g[p], at:Math.round(elapsed()/1000)}); save(); vib(40);
@@ -668,10 +741,15 @@ const ACT = {
   gPick: d => pickGoalie(+d.p),
   undo: () => { const r = R(); const e = r.ev.pop(); if (!e) return toast('Nichts zum Rückgängig machen');
     save(); render(); toast('↶ ' + (e.k === 't' ? 'Tor ' + TEAMS[e.c].n : 'GGT ' + (goalie(e.gid)?.name || '')) + ' entfernt'); },
+  clearAll: async () => { if (!S.rounds.length) return toast('Keine Spiele vorhanden');
+    if (!await confirmBox('Alle Spiele löschen?', `<p>Alle ${S.rounds.length} Runden mit allen Toren und Ergebnissen werden gelöscht.</p><p class="hint">Kader und Line-up bleiben erhalten.</p>`, '🗑 Ja, alle löschen')) return;
+    if (S.timer.run) pauseClock(); S.rounds = []; S.cur = 0; S.timer = {run:false,t0:0,base:0,si:0}; sleep(); save(); render(); toast('Alle Spiele gelöscht'); },
   unlock: async () => { if (!await confirmBox('Runde entsperren?', '<p>Das Ergebnis wird wieder bearbeitbar und zählt erst nach erneutem STOPP.</p>', 'Entsperren', 'acc')) return;
     R().fixed = false; save(); render(); },
   setS: d => { S.settings[d.k] = d.s; save(); play(d.s); render(); },
   prev: d => play(d.s),
+  togPre: () => { S.settings.pre = !S.settings.pre; save(); render(); },
+  setPreS: d => { S.settings.preS = d.s; save(); play(d.s); render(); },
   pdfTeams: () => sharePdf(buildTeamsPdf(), `color-cup-teams-${isoDate()}.pdf`, 'Color Cup – Teameinteilung'),
   pdfStats: () => sharePdf(buildStatsPdf(), `color-cup-ergebnis-${isoDate()}.pdf`, 'Color Cup – Ergebnisse'),
   sndLoad: () => $('#sndFile').click(),
@@ -778,7 +856,7 @@ const isoDate = () => { const d = new Date(); return `${d.getFullYear()}-${Strin
 function kw(d){ const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day);
   return Math.ceil(((t - new Date(Date.UTC(t.getUTCFullYear(),0,1))) / 864e5 + 1) / 7); }
 const dateLine = () => { const d = new Date(); return d.toLocaleDateString('de-DE', {weekday:'long', day:'2-digit', month:'2-digit', year:'numeric'}) + ' · KW ' + kw(d); };
-const TXT = {blau:'#ffffff', weiss:'#111111', gelb:'#111111', grau:'#111111', rot:'#ffffff', schwarz:'#ffffff'};
+const TXT = {blau:'#ffffff', weiss:'#111111', gelb:'#111111', grau:'#111111', rot:'#ffffff', gruen:'#ffffff', schwarz:'#ffffff'};
 const SOLID = c => c === 'schwarz' ? '#111111' : c === 'weiss' ? '#e4e8ec' : TEAMS[c].solid;
 function pdfStart(sub){
   const p = new Pdf(); p.img = LOGO; p.sub = sub;
@@ -861,9 +939,25 @@ async function sharePdf(bytes, name, title){
   if (!w){ const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
 }
 
+/* ---------- Tor-Button: nach links wischen = letztes Tor dieses Teams zurück ---------- */
+let sw = null, noClickUntil = 0;
+document.addEventListener('pointerdown', e => { const b = e.target.closest('.tbtn'); if (!b) return; sw = {x:e.clientX, y:e.clientY, b, dx:0}; b.style.transition = 'none'; });
+document.addEventListener('pointermove', e => { if (!sw) return; sw.dx = e.clientX - sw.x; const dy = Math.abs(e.clientY - sw.y);
+  if (sw.dx < -8 && dy < 60){ sw.b.style.transform = `translateX(${Math.max(-90, sw.dx)}px)`; sw.b.style.opacity = 1 + Math.max(-90, sw.dx)/200; } });
+function endSwipe(e, cancel){ if (!sw) return; const {b, dx} = sw; sw = null; b.style.transition = ''; b.style.transform = ''; b.style.opacity = '';
+  if (Math.abs(dx) > 10) noClickUntil = Date.now() + 450;
+  if (!cancel && dx < -55) undoGoal(b.dataset.c); }
+document.addEventListener('pointerup', e => endSwipe(e, false));
+document.addEventListener('pointercancel', e => endSwipe(e, true));
+function undoGoal(c){ const r = R(); if (!r || r.fixed) return;
+  let i = -1; for (let k = r.ev.length-1; k >= 0; k--) if (r.ev[k].k === 't' && r.ev[k].c === c){ i = k; break; }
+  if (i < 0) return toast('Kein Tor ' + TEAMS[c].n + ' zum Zurücknehmen');
+  const e = r.ev.splice(i, 1)[0]; save(); vib([30,40,30]); render();
+  toast('↶ Tor ' + TEAMS[c].n + ' zurückgenommen' + (e.gid && goalie(e.gid) ? ' (GGT ' + goalie(e.gid).name + ')' : '')); }
+
 /* ---------- Zoom verhindern ---------- */
 let lastTouch = 0;
-document.addEventListener('touchend', e => { const now = Date.now(); if (now - lastTouch < 350 && !e.target.closest('input,select')) { e.preventDefault(); e.target.closest('[data-act]') && e.target.closest('[data-act]').click(); } lastTouch = now; }, {passive:false});
+document.addEventListener('touchend', e => { const now = Date.now(); if (now - lastTouch < 350 && !e.target.closest('input,select') && Date.now() >= noClickUntil) { e.preventDefault(); e.target.closest('[data-act]') && e.target.closest('[data-act]').click(); } lastTouch = now; }, {passive:false});
 ['gesturestart','gesturechange','dblclick'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), {passive:false}));
 
 /* ---------- Start ---------- */
