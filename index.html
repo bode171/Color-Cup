@@ -122,6 +122,11 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .fld select{min-height:44px;font-size:15px;font-weight:800}
 .gsel{display:grid;grid-template-columns:52px 1fr 1fr;gap:6px;margin-top:6px;align-items:center}
 .gsel select{min-height:40px;font-size:14px;background-color:#0b0c0e}
+.gbtn{min-height:44px;border-radius:12px;border:1px solid #4d545d;background:linear-gradient(180deg,#2a2e33,#08090a);color:#fff;font-weight:800;font-size:14px;text-align:left;padding:0 10px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-shadow:0 3px 0 #000}
+.gbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
+.gbtn.dup{border:2px solid var(--red);color:#ffb3b6}
+.gbtn.empty{color:var(--acc);font-weight:700;border-style:dashed}
 .tag{display:inline-block;padding:2px 8px;border-radius:8px;font-size:12px;font-weight:800}
 
 /* Scoreboard */
@@ -213,6 +218,9 @@ td:first-child,th:first-child{text-align:left}
   box-shadow:0 10px 0 #0c0e10,0 20px 40px #000}
 .mbox h3{margin:0 0 10px;font-size:20px}
 .mbox .bt{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.mbox .bt.grid{display:grid;grid-template-columns:1fr 1fr}
+.mbox .bt.grid .btn{min-height:46px;font-size:15px;padding:0 8px}
+.mbox .bt.grid .full{grid-column:1/-1}
 .res{background:#1b1e22;border-radius:12px;padding:10px;margin-top:8px;font-size:16px;font-weight:800;line-height:1.7}
 #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0d0f11ee;border:1px solid var(--acc);color:var(--text);
   padding:10px 16px;border-radius:14px;font-weight:700;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:90vw;text-align:center}
@@ -252,7 +260,7 @@ td:first-child,th:first-child{text-align:left}
 <script>
 'use strict';
 /* ---------- Grunddaten ---------- */
-const VERSION = '2.8';
+const VERSION = '3.1';
 const TEAMS = {
   blau:  {n:'Blau',  bg:'linear-gradient(180deg,#3b82f0,#1a4fb5)', fg:'#fff', solid:'#2463d4'},
   weiss: {n:'Weiß',  bg:'linear-gradient(180deg,#ffffff,#cfd6dc)', fg:'#111', solid:'#eef1f4'},
@@ -288,7 +296,7 @@ const fmt2 = sec => { sec = Math.max(0, Math.ceil(sec)); return String(Math.floo
 function defaults(){
   const k = {id:uid(), name:'Mein Team', players:[], goalies:[]};
   return {kaders:[k], kaderId:k.id, present:[], presentG:[], teams:{}, rounds:[], cur:0,
-    settings:{total:360, shift:60, sW:'pfiff', sE:'airhorn', accent:'blau', pre:false, preS:'beep'},
+    settings:{total:360, shift:60, sW:'pfiff', sE:'airhorn', accent:'blau', pre:false, preS:'beep', autoG:true},
     timer:{run:false, t0:0, base:0, si:0}, view:'kader', hideBanner:false};
 }
 let S;
@@ -302,6 +310,13 @@ try { navigator.storage && navigator.storage.persist && navigator.storage.persis
 const K = () => S.kaders.find(k => k.id === S.kaderId) || S.kaders[0];
 const player = id => K().players.find(p => p.id === id);
 const goalie = id => player(id);
+const EMPTY = 'EMPTY'; // leeres Tor (Empty Net)
+const gName = id => id === EMPTY ? 'Empty Net' : (goalie(id)?.name || '');
+// steht dieser Goalie in derselben Runde noch in einem anderen Tor?
+const goalLabel = (r, q) => `Tor ${TEAMS[q < 2 ? r.f1[q] : r.f2[q-2]].n} (Feld ${q < 2 ? 1 : 2})`;
+// Konflikt nur, wenn derselbe Goalie im selben Feld in beiden Toren steht (gegen sich selbst).
+// Über beide Felder hinweg ist es erlaubt (2 Goalies, Teams wechseln durch).
+const dupOf = (r, p) => { const id = r.g[p]; if (!id || id === EMPTY) return -1; const q = p ^ 1; return r.g[q] === id ? q : -1; };
 const byName = (a,b) => a.name.localeCompare(b.name, 'de');
 const presentPlayers = () => K().players.filter(p => S.present.includes(p.id)).sort(byName);
 const presentGoalies = () => presentPlayers().filter(p => S.teams[p.id] === 'schwarz');
@@ -318,10 +333,10 @@ function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add
 function modal(html){ $('#mbox').innerHTML = html; $('#modal').classList.add('show'); }
 function closeModal(){ $('#modal').classList.remove('show'); }
 // ask: Dialog mit Buttons, gibt gewählten Wert zurück
-function ask(title, body, buttons, input){
+function ask(title, body, buttons, input, grid){
   return new Promise(res => {
     modal(`<h3>${title}</h3>${body || ''}${input !== undefined ? `<input type="text" id="mIn" value="${esc(input)}" style="margin-top:8px">` : ''}
-      <div class="bt">${buttons.map((b,i) => `<button class="btn ${b.c || ''}" data-mi="${i}">${b.t}</button>`).join('')}</div>`);
+      <div class="bt ${grid ? 'grid' : ''}">${buttons.map((b,i) => `<button class="btn ${b.c || ''} ${b.w ? 'full' : ''}" data-mi="${i}">${b.t}</button>`).join('')}</div>`);
     const inp = $('#mIn'); if (inp) setTimeout(() => { inp.focus(); inp.select(); }, 50);
     $('#mbox').onclick = e => {
       const b = e.target.closest('[data-mi]'); if (!b) return;
@@ -426,7 +441,10 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 /* ---------- Spielplan ---------- */
 const PAIRS = [ [['blau','grau'],['gelb','weiss']], [['blau','gelb'],['grau','weiss']], [['blau','weiss'],['gelb','grau']] ];
-function goaliesFor(r){ const G = goalieIds(); return [0,1,2,3].map(p => p < G.length ? G[(p + r) % G.length] : null); }
+function goaliesFor(r){ if (S.settings.autoG === false) return [null,null,null,null]; const G = goalieIds();
+  // 2 Goalies bleiben stehen: A bei Team 1 beider Felder, B bei Team 2
+  if (G.length === 2) return [G[0], G[1], G[0], G[1]];
+  return [0,1,2,3].map(p => p < G.length ? G[(p + r) % G.length] : null); }
 function newRound(idx){ const pr = PAIRS[idx % 3]; return {id:uid(), f1:[...pr[0]], f2:[...pr[1]], g:goaliesFor(idx), ev:[], fixed:false, el:0}; }
 function addRounds(n){ for (let i=0;i<n;i++) S.rounds.push(newRound(S.rounds.length)); save(); }
 
@@ -441,6 +459,8 @@ function startClock(){
   if (r.fixed) return toast('Runde ist schon gewertet');
   if (elapsed() >= totalMs()) return toast('Zeit abgelaufen – STOPP zum Werten');
   if (S.timer.run) return;
+  const dp = [0,1,2,3].find(q => dupOf(r, q) >= 0);
+  if (dp !== undefined) toast('⚠️ ' + gName(r.g[dp]) + ' spielt gegen sich selbst!');
   S.timer.si = Math.floor(elapsed() / shiftMs());
   S.timer.t0 = Date.now(); S.timer.run = true; save(); wake(); vib(20); play(S.settings.sW); renderCtrl();
 }
@@ -495,7 +515,7 @@ const ggt = (r,p) => r.ev.filter(e => (e.k === 'g' && e.p === p) || (e.k === 't'
 function oppPos(r, c){ for (const [f,b] of [['f1',0],['f2',2]]){ const i = r[f].indexOf(c); if (i >= 0) return b + (1 - i); } return null; }
 function resultHtml(r){
   const line = f => { const [a,b] = r[f]; return `<div><span class="dot" style="background:${TEAMS[a].solid}"></span>${TEAMS[a].n} ${score(r,a)} : ${score(r,b)} ${TEAMS[b].n}<span class="dot" style="background:${TEAMS[b].solid};margin:0 0 0 6px"></span></div>`; };
-  const gl = [0,1,2,3].map(p => { const g = goalie(r.g[p]); return g ? `<div class="muted">🥅 ${esc(g.name)}: ${ggt(r,p)} GGT</div>` : ''; }).join('');
+  const gl = [0,1,2,3].map(p => { const n = gName(r.g[p]); return n ? `<div class="muted">🥅 ${esc(n)}: ${ggt(r,p)} GGT</div>` : ''; }).join('');
   return `<div class="res"><div class="muted">Feld 1</div>${line('f1')}<div class="muted" style="margin-top:4px">Feld 2</div>${line('f2')}<div style="margin-top:6px;line-height:1.5">${gl}</div></div>`;
 }
 
@@ -566,8 +586,8 @@ function timeSet(key, label, min, max){
 }
 function vPlan(){
   const tsel = (ri,f,i,c) => `<select data-ch="rT" data-r="${ri}" data-f="${f}" data-i="${i}" style="${teamStyle(c)};border-color:#0006">${ORDER.map(o => `<option value="${o}" ${o===c?'selected':''}>${TEAMS[o].n}</option>`).join('')}</select>`;
-  const G = presentGoalies();
-  const gsel = (ri,p,cur,team) => `<select data-ch="rG" data-r="${ri}" data-p="${p}" style="border-left:6px solid ${TEAMS[team].solid}"><option value="">– Goalie –</option>${G.map(g => `<option value="${g.id}" ${g.id===cur?'selected':''}>${esc(g.name)}</option>`).join('')}</select>`;
+  const gsel = (ri,p,cur,team) => { const g = goalie(cur), dup = dupOf(S.rounds[ri], p) >= 0;
+    return `<button class="gbtn ${g || cur === EMPTY ? '' : 'empty'} ${dup ? 'dup' : ''}" data-act="gPickR" data-r="${ri}" data-p="${p}" style="border-left:6px solid ${TEAMS[team].solid}">${cur === EMPTY ? '🥅 Empty Net' : g ? (dup ? '⚠️ ' : '⚫ ') + esc(g.name) : 'Goalie wählen'}</button>`; };
   const sizes = COLS().map(c => `<span class="tag" style="${teamStyle(c)}">${TEAMS[c].n} ${presentPlayers().filter(p => S.teams[p.id]===c).length}</span>`).join(' ');
   return `<div class="card"><h2>Zeiten</h2>
     ${timeSet('total','Gesamtzeit pro Spielrunde', 30, 1800)}
@@ -576,6 +596,7 @@ function vPlan(){
     <p class="hint" id="tInfo">${planInfo()}</p></div>
   <div class="card"><h2>Begegnungen</h2>
     <div class="muted" style="margin-bottom:8px">${sizes}</div>
+    <div class="opt" style="margin:0 0 10px"><button class="tile ${S.settings.autoG!==false?'on':''}" data-act="togAutoG">${S.settings.autoG!==false ? 'AN' : 'AUS'} · Goalies beim Erstellen automatisch verteilen</button></div>
     <div class="row"><button class="btn acc grow1" data-act="genPlan">⚡ Jeder gegen Jeden</button>${S.rounds.length ? `<button class="del red" style="width:52px;height:52px" data-act="clearAll" aria-label="Alle Spiele löschen">${TRASH}</button>` : ''}</div>
     <div class="row" style="margin-top:8px"><button class="btn sm grow1" data-act="addCycle">＋ 3 Runden</button><button class="btn sm grow1" data-act="addOne">＋ Extra-Spiel</button></div>
     ${S.rounds.map((r,ri) => `<div class="rd ${r.fixed?'fix':''}"><div class="hd"><span class="grow1">Runde ${ri+1} ${r.fixed ? '<span class="tag" style="background:var(--green);color:#042">✓ gewertet</span>' : r.ev.length ? '<span class="tag" style="background:#555">läuft</span>' : ''}</span>
@@ -596,7 +617,7 @@ function gRow(r, p, pos, team){
   const g = goalie(r.g[p]);
   return `<div class="grow">${pos==='top' ? '<div class="net top"></div><div class="crease top"></div>' : '<div class="net bot"></div><div class="crease bot"></div>'}
     <button class="gchip" data-act="gPick" data-p="${p}"><span class="stripe" style="background:${TEAMS[team].solid}"></span>
-      <span class="t">GGT<b>${ggt(r,p)}</b></span><span class="n">${g ? esc(g.name) : 'Goalie wählen'}</span></button>
+      <span class="t">GGT<b>${ggt(r,p)}</b></span><span class="n" ${dupOf(r,p) >= 0 ? 'style="color:#ff8a8f"' : ''}>${r.g[p] === EMPTY ? '🥅 Empty Net' : g ? (dupOf(r,p) >= 0 ? '⚠️ ' : '') + esc(g.name) : 'Goalie wählen'}</span></button>
     <button class="gsw" data-act="gPick" data-p="${p}">⇄</button></div>`;
 }
 function half(r, fi){
@@ -636,7 +657,7 @@ function computeStats(){
     ['f1','f2'].forEach(f => { const [a,b] = r[f], sa = score(r,a), sb = score(r,b);
       [[a,sa,sb],[b,sb,sa]].forEach(([c,x,y]) => { const t = T[c]; t.sp++; t.tf += x; t.ta += y;
         if (x > y){ t.s++; t.pk += 2; } else if (x === y){ t.u++; t.pk += 1; } else t.n++; }); });
-    r.g.forEach(id => { if (id) gs(id).sp++; });
+    [...new Set([...r.g, ...(r.gu || [])])].forEach(id => { if (id) gs(id).sp++; });
     r.ev.forEach(e => { if ((e.k === 'g' || e.k === 't') && e.gid) gs(e.gid).ggt++; });
   });
   return {T, Gs};
@@ -738,9 +759,11 @@ const ACT = {
     if (!r.g[p]) { await pickGoalie(p); if (!r.g[p]) return; el = document.querySelector(`.gchip[data-p="${p}"]`); }
     r.ev.push({k:'g', p, gid:r.g[p], at:Math.round(elapsed()/1000)}); save(); vib(40);
     el.querySelector('.t b').textContent = ggt(r,p); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); },
-  gPick: d => pickGoalie(+d.p),
+  gPick: d => pickGoalie(+d.p, S.cur, true),
+  gPickR: d => pickGoalie(+d.p, +d.r),
+  togAutoG: () => { S.settings.autoG = S.settings.autoG === false; save(); render(); },
   undo: () => { const r = R(); const e = r.ev.pop(); if (!e) return toast('Nichts zum Rückgängig machen');
-    save(); render(); toast('↶ ' + (e.k === 't' ? 'Tor ' + TEAMS[e.c].n : 'GGT ' + (goalie(e.gid)?.name || '')) + ' entfernt'); },
+    save(); render(); toast('↶ ' + (e.k === 't' ? 'Tor ' + TEAMS[e.c].n : 'GGT ' + gName(e.gid)) + ' entfernt'); },
   clearAll: async () => { if (!S.rounds.length) return toast('Keine Spiele vorhanden');
     if (!await confirmBox('Alle Spiele löschen?', `<p>Alle ${S.rounds.length} Runden mit allen Toren und Ergebnissen werden gelöscht.</p><p class="hint">Kader und Line-up bleiben erhalten.</p>`, '🗑 Ja, alle löschen')) return;
     if (S.timer.run) pauseClock(); S.rounds = []; S.cur = 0; S.timer = {run:false,t0:0,base:0,si:0}; sleep(); save(); render(); toast('Alle Spiele gelöscht'); },
@@ -767,14 +790,22 @@ const ACT = {
     S.present = []; S.teams = {}; S.rounds = []; S.cur = 0; S.timer = {run:false,t0:0,base:0,si:0}; sleep(); save(); render(); toast('Neues Turnier bereit'); }
 };
 function switchKader(id){ S.kaderId = id; S.present = []; S.teams = {}; save(); render(); }
-async function pickGoalie(p){
-  const r = R(), G = presentGoalies();
-  if (!G.length) { toast('Erst unter Teams Goalies (Schwarz) einteilen'); return; }
-  const v = await ask('Goalie wählen', '<p class="hint">Steht jemand schon in einem anderen Tor, wird getauscht.</p>',
-    [...G.map(g => ({t:'⚫ ' + esc(g.name) + (r.g[p] === g.id ? ' ✓' : ''), c: r.g[p] === g.id ? 'acc' : '', v:g.id})), {t:'Abbrechen', v:null}]);
+async function pickGoalie(p, ri = S.cur, inGame = false){
+  const r = S.rounds[ri]; if (!r) return;
+  const pl = presentPlayers(); if (!pl.length) { toast('Erst unter Anwesend Kinder antippen'); return; }
+  const G = pl.filter(x => S.teams[x.id] === 'schwarz'), O = inGame ? [] : pl.filter(x => S.teams[x.id] !== 'schwarz');
+  const team = TEAMS[p < 2 ? r.f1[p] : r.f2[p-2]].n, live = ri === S.cur && (S.timer.run || elapsed() > 0 || r.ev.length > 0);
+  const btn = x => ({t:(S.teams[x.id]==='schwarz' ? '⚫ ' : '👤 ') + esc(x.name) + (r.g[p] === x.id ? ' ✓' : ''), c: r.g[p] === x.id ? 'acc' : '', v:x.id});
+  const v = await ask(live ? `🔁 Goalie-Wechsel – Tor ${team}` : `Goalie für Tor ${team}`,
+    `<p class="hint">${live ? 'Die Gegentore bis jetzt bleiben beim bisherigen Goalie. Ab jetzt zählen sie für den neuen.' : 'Wähle, wer in diesem Tor steht.'}</p>
+     ${O.length ? '<p class="hint">⚫ = als Goalie eingeteilt · 👤 = Feldspieler</p>' : ''}${inGame && !G.length ? '<p class="hint">⚠️ Keine Goalies in Schwarz eingeteilt (Line-up).</p>' : ''}`,
+    [...G.map(btn), ...O.map(btn), {t:'🥅 Empty Net' + (r.g[p] === EMPTY ? ' ✓' : ''), c: r.g[p] === EMPTY ? 'acc' : '', v:EMPTY, w:true}, {t:'Abbrechen', v:null, w:true}], undefined, true);
   if (!v) return;
-  const other = r.g.indexOf(v); if (other >= 0 && other !== p) r.g[other] = r.g[p];
+  if (live){ r.gu = r.gu || []; const old = r.g[p]; if (old && old !== EMPTY && !r.gu.includes(old)) r.gu.push(old); }
   r.g[p] = v; save(); render();
+  const d = dupOf(r, p);
+  if (d >= 0) ask('⚠️ Achtung', `<p><b>${esc(gName(v))}</b> steht im selben Feld schon im <b>${goalLabel(r, d)}</b> und würde gegen sich selbst spielen.</p><p class="hint">Bitte im anderen Tor dieses Feldes einen anderen Goalie wählen.</p>`, [{t:'OK', c:'acc', v:true}]);
+  else if (live) toast('🔁 Jetzt im Tor ' + team + ': ' + gName(v));
 }
 
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; const f = ACT[b.dataset.act]; f && f(b.dataset, b); });
@@ -893,7 +924,7 @@ function buildTeamsPdf(){
       [['f1',0,'Feld 1'],['f2',2,'Feld 2']].forEach(([f,g0,lab], j) => { const [a,b] = r[f], x = 130 + j*210;
         p.text(x, p.y-1, lab + ':', 8.5, {color:'#6b737c'});
         p.text(x, p.y+11, `${TEAMS[a].n} – ${TEAMS[b].n}`, 11, {bold:true});
-        const gn = [goalie(r.g[g0]), goalie(r.g[g0+1])].map(x => x ? x.name : '–').join(' / ');
+        const gn = [r.g[g0], r.g[g0+1]].map(x => gName(x) || '–').join(' / ');
         p.text(x, p.y+23, 'Goalies: ' + gn, 8.5, {color:'#6b737c'}); });
       p.y += 46; }); }
   return p.finish();
@@ -926,7 +957,7 @@ function buildStatsPdf(){
       p.text(50, p.y+8, `Runde ${i+1}`, 11, {bold:true});
       [['f1',0],['f2',2]].forEach(([f,g0], j) => { const [a,b] = r[f], x = 130 + j*210;
         p.text(x, p.y+4, `${TEAMS[a].n}  ${score(r,a)} : ${score(r,b)}  ${TEAMS[b].n}`, 12, {bold:true});
-        const gg = [g0, g0+1].map(q => { const g = goalie(r.g[q]); return g ? `${g.name} ${ggt(r,q)}` : null; }).filter(Boolean).join(' · ');
+        const gg = [g0, g0+1].map(q => { const n = gName(r.g[q]); return n ? `${n} ${ggt(r,q)}` : null; }).filter(Boolean).join(' · ');
         if (gg) p.text(x, p.y+18, 'GGT: ' + gg, 8.5, {color:'#6b737c'}); });
       p.y += 42; }); p.y += 4; }
   p.h2('Teams'); pdfLineups(p, true);
